@@ -34,7 +34,8 @@ public sealed class RunHostLifecyclePolicyTests
             exitCode: 1,
             restartOnCrash: true,
             restartCount: 0,
-            maxRestartRetries: 5));
+            maxRestartRetries: 5,
+            failedAtStartup: false));
 
     [Fact]
     public void MayApplyCrashRecovery_blocked_when_desired_Stopped() =>
@@ -43,7 +44,8 @@ public sealed class RunHostLifecyclePolicyTests
             exitCode: 1,
             restartOnCrash: true,
             restartCount: 0,
-            maxRestartRetries: 5));
+            maxRestartRetries: 5,
+            failedAtStartup: false));
 
     [Fact]
     public void MayApplyCrashRecovery_blocked_when_RestartOnCrash_false() =>
@@ -52,7 +54,8 @@ public sealed class RunHostLifecyclePolicyTests
             exitCode: 1,
             restartOnCrash: false,
             restartCount: 0,
-            maxRestartRetries: 5));
+            maxRestartRetries: 5,
+            failedAtStartup: false));
 
     [Fact]
     public void MayApplyCrashRecovery_blocked_when_retries_exhausted() =>
@@ -61,7 +64,8 @@ public sealed class RunHostLifecyclePolicyTests
             exitCode: 1,
             restartOnCrash: true,
             restartCount: 5,
-            maxRestartRetries: 5));
+            maxRestartRetries: 5,
+            failedAtStartup: false));
 
     [Fact]
     public void MayApplyCrashRecovery_blocked_on_zero_exit() =>
@@ -70,5 +74,30 @@ public sealed class RunHostLifecyclePolicyTests
             exitCode: 0,
             restartOnCrash: true,
             restartCount: 0,
-            maxRestartRetries: 5));
+            maxRestartRetries: 5,
+            failedAtStartup: false));
+
+    [Fact]
+    public void MayApplyCrashRecovery_blocked_when_host_failed_at_startup() =>
+        // A bound port or a failed migration fails the same way on every retry; retrying only loops.
+        Assert.False(RunHostLifecyclePolicy.MayApplyCrashRecovery(
+            DesiredRunHostState.Running,
+            exitCode: -532462766,
+            restartOnCrash: true,
+            restartCount: 0,
+            maxRestartRetries: 5,
+            failedAtStartup: true));
+
+    [Theory]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    public void FailedAtStartup_only_when_never_listened_and_fatal_startup_error(
+        bool reachedListening,
+        bool hasFatalStartupError,
+        bool expected) =>
+        Assert.Equal(
+            expected,
+            RunHostLifecyclePolicy.FailedAtStartup(reachedListening, hasFatalStartupError));
 }

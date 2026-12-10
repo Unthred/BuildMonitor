@@ -24,16 +24,27 @@ public static class RunHostLifecyclePolicy
         desired == DesiredRunHostState.Running && runMode != ProjectRunMode.None;
 
     /// <summary>
-    /// Crash recovery applies only when the host is still desired Running.
+    /// Crash recovery applies only when the host is still desired Running, and never to a host that
+    /// failed at startup (see <see cref="FailedAtStartup"/>): restarting it would fail the same way.
     /// </summary>
     public static bool MayApplyCrashRecovery(
         DesiredRunHostState desired,
         int exitCode,
         bool restartOnCrash,
         int restartCount,
-        int maxRestartRetries) =>
+        int maxRestartRetries,
+        bool failedAtStartup) =>
         desired == DesiredRunHostState.Running
         && exitCode != 0
         && restartOnCrash
-        && restartCount < maxRestartRetries;
+        && restartCount < maxRestartRetries
+        && !failedAtStartup;
+
+    /// <summary>
+    /// A host failed at startup when it exited without ever listening and its output has a fatal startup error
+    /// (port already bound, unhandled exception during start-up such as a failed database migration).
+    /// A host that listened and later crashed is an ordinary crash and may be recovered.
+    /// </summary>
+    public static bool FailedAtStartup(bool reachedListening, bool hasFatalStartupError) =>
+        !reachedListening && hasFatalStartupError;
 }

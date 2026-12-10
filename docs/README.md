@@ -24,6 +24,7 @@
 | Derived worktree registration | [features/derived-worktree-registration.md](features/derived-worktree-registration.md) |
 | Status panel start limit and Overall reason | [features/status-panel-start-limit-and-overall.md](features/status-panel-start-limit-and-overall.md) |
 | Status panel pop-up shows busy projects only | [features/status-panel-busy-only.md](features/status-panel-busy-only.md) |
+| Host crash hardening (port check, no start-up retry loops, hosts end with the tray) | [features/host-crash-hardening.md](features/host-crash-hardening.md) |
 
 ## ADRs
 

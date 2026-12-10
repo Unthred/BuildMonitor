@@ -53,6 +53,28 @@ public static partial class DotNetRunOutputParser
             || line.Contains("Failed to bind", StringComparison.OrdinalIgnoreCase)
             || line.Contains("address already in use", StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// First fatal startup line (see <see cref="IsFatalStartupLine"/>) or host-terminated line in a run's output,
+    /// or null when there is none.
+    /// </summary>
+    public static string? FindFatalStartupLine(string output)
+    {
+        if (string.IsNullOrEmpty(output))
+        {
+            return null;
+        }
+
+        foreach (var line in output.Split('\n'))
+        {
+            if (IsFatalStartupLine(line) || IsHostTerminatedLine(line))
+            {
+                return line.Trim();
+            }
+        }
+
+        return null;
+    }
+
     public static int ParseErrorCount(string logText) =>
         ParseIssues(logText).Count(i => i.IsError);
 

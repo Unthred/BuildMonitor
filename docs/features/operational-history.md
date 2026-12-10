@@ -107,7 +107,8 @@ Started / Succeeded / Failed. Failed count and up to **5** failing test names wh
 | Host started | Normal start (not during intentional restart suppression) |
 | Host stopped | Explicit `/run/stop` when a host was running |
 | Host restarted | One completion event for intentional restart (stop/start pair suppressed) |
-| Host crashed | Crash / fatal startup; recovery start is a separate Host started |
+| Host crashed | Crash / fatal startup; recovery start is a separate Host started. Summary **Host failed to start — not restarted** when the host exited before listening with a fatal start-up error ([details](host-crash-hardening.md)) |
+| Host not started | Port already held by another process; preview names the port, process and PID (`actionName` `host-not-started`) |
 
 Desired-run-host semantics (#106) are unchanged.
 

@@ -283,6 +283,18 @@ internal sealed class OperationalHistoryEmitter
             new OperationalEventDetail(ActionName: "host-stopped"));
     }
 
+    public void RecordHostNotStarted(string summary, string reason)
+    {
+        TryRecord(
+            OperationalEventSource.Local,
+            OperationalEventKind.RunHost,
+            OperationalEventOutcome.Failed,
+            summary,
+            new OperationalEventDetail(
+                ErrorPreview: TruncatePreview(reason),
+                ActionName: "host-not-started"));
+    }
+
     public void RecordHostCrashed(string summary, int? exitCode, string? errorPreview)
     {
         TryRecord(
