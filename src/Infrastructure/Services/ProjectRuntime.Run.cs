@@ -43,7 +43,18 @@ internal sealed partial class ProjectRuntime
         WarnIfRiskyBaseOutputPath();
         runErrorCount = 0;
         runWarningCount = 0;
+        candidateListenUrls = ProjectPortIsolation.SplitApplicationUrl(context.EffectiveApplicationUrl);
+        if (candidateListenUrls.Count == 0)
+        {
+            candidateListenUrls = context.ProfileListenUrls;
+        }
 
+        if (!PassesHostPortPreflight(context, candidateListenUrls))
+        {
+            return;
+        }
+
+        BeginHostStartAttempt();
         runProcessGeneration++;
         var generation = runProcessGeneration;
 
@@ -64,12 +75,6 @@ internal sealed partial class ProjectRuntime
         var args = UsesDotNetWatchProcess()
             ? BuildWatchArgs(context, skipEmbeddedBuild)
             : BuildRunArgs(context, skipEmbeddedBuild);
-
-        candidateListenUrls = ProjectPortIsolation.SplitApplicationUrl(context.EffectiveApplicationUrl);
-        if (candidateListenUrls.Count == 0)
-        {
-            candidateListenUrls = context.ProfileListenUrls;
-        }
 
         pendingListenUrl = LocalPortProbe.SelectPreferredProfileUrl(
                 candidateListenUrls,
@@ -134,50 +139,6 @@ internal sealed partial class ProjectRuntime
     internal ProjectRunContext CaptureRunContext() =>
         ProjectRunContextFactory.Capture(projectSettings);
 
-    private bool TryPrepareIsolatedListenUrls(ProjectRunContext captured, out ProjectRunContext context)
-    {
-        context = captured;
-        var peersForProject = peers?.GetPeers(captured.ProjectId) ?? [];
-        var decision = ProjectPortIsolation.Decide(
-            captured.ApplicationUrlOverride,
-            captured.ProfileListenUrls,
-            peersForProject);
-        if (!decision.CanStart)
-        {
-            var peerName = decision.BlockingPeer?.DisplayName ?? "another project";
-            notifyUser?.Invoke(
-                captured.ProjectId,
-                $"Port in use — {captured.DisplayName}",
-                $"Port {decision.BlockingPort} is already used by '{peerName}'. " +
-                "This project was not started and no launchSettings.json files were changed. " +
-                "Set a distinct Application URL (for example https://localhost:44349) in Settings.",
-                UserNotificationKind.Error,
-                UserNotificationCategory.Error);
-            return false;
-        }
-
-        if (!string.Equals(captured.EffectiveApplicationUrl, decision.ApplicationUrl, StringComparison.Ordinal))
-        {
-            context = captured with { EffectiveApplicationUrl = decision.ApplicationUrl };
-        }
-
-        if (decision.PersistApplicationUrl
-            && !string.IsNullOrWhiteSpace(decision.ApplicationUrl)
-            && !string.Equals(Local.ApplicationUrl, decision.ApplicationUrl, StringComparison.Ordinal))
-        {
-            Local.ApplicationUrl = decision.ApplicationUrl;
-            peers?.PersistApplicationUrl(captured.ProjectId, decision.ApplicationUrl);
-            notifyUser?.Invoke(
-                captured.ProjectId,
-                $"Assigned site URL — {captured.DisplayName}",
-                decision.ApplicationUrl,
-                UserNotificationKind.Info,
-                UserNotificationCategory.Info);
-        }
-
-        return true;
-    }
-
     private void OnRunProcessExited(int exitCode)
     {
         var exitedProcess = runProcess;
@@ -209,12 +170,14 @@ internal sealed partial class ProjectRuntime
             }
         }
 
+        var failedAtStartup = HostFailedAtStartup(runOutput);
         if (RunHostLifecyclePolicy.MayApplyCrashRecovery(
                 desiredRunHostState,
                 exitCode,
                 Local.RunOptions.RestartOnCrash,
                 restartCount,
-                Local.RunOptions.MaxRestartRetries))
+                Local.RunOptions.MaxRestartRetries,
+                failedAtStartup))
         {
             restartCount++;
             history.RecordHostCrashed(
@@ -237,9 +200,9 @@ internal sealed partial class ProjectRuntime
                 exitedProcess.Output,
                 CancellationToken.None);
             history.RecordHostCrashed(
-                "Host crashed",
+                failedAtStartup ? "Host failed to start — not restarted" : "Host crashed",
                 exitCode,
-                lastErrorPreview);
+                lastErrorPreview ?? DotNetRunOutputParser.FindFatalStartupLine(runOutput));
             SetState(ProjectLifecycleState.Crashed);
         }
         else
@@ -500,6 +463,7 @@ internal sealed partial class ProjectRuntime
         if (!listenUrlReady)
         {
             listenUrlReady = true;
+            NoteHostReachedListening();
             if (runProcess?.IsRunning == true)
             {
                 runErrorCount = 0;

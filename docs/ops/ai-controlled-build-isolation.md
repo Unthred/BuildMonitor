@@ -34,7 +34,7 @@ Desired run-host state (**Running** | **Stopped**) is separate from temporary op
 | Explicit `/run/stop` | → Stopped | Host stopped; rebuild/ship-check/tests must not restore it |
 | Explicit Run/Restart | → Running | Starts (or rebuilds then starts) once |
 | `/watch/pause` or ship-check/rebuild pause | unchanged | Temporary unlock; resume only if desired is Running |
-| Unexpected crash | unchanged (Running) | `RestartOnCrash` / `MaxRestartRetries` may restart |
+| Unexpected crash | unchanged (Running) | `RestartOnCrash` / `MaxRestartRetries` may restart; never after a start-up failure ([details](../features/host-crash-hardening.md)) |
 
 - **Enter AI Controlled** while a `dotnet watch` process is running: stop it and start `dotnet run --no-build` (no compile). File watcher keeps observing.
 - **Leave AI Controlled**: if project Run mode is Watch and coalescing is off, migrate back to `dotnet watch` with `--no-build` (no surprise compile of AI edits).

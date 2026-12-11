@@ -10,8 +10,8 @@ public sealed class SupervisedProcess : IDisposable
 
     public string ProjectId { get; }
     public string CommandLine { get; private set; } = string.Empty;
-    public bool IsRunning => process is { HasExited: false };
-    public int? ProcessId => process is { HasExited: false } ? process.Id : null;
+    public bool IsRunning => ProcessLiveness.IsRunning(Volatile.Read(ref process));
+    public int? ProcessId => ProcessLiveness.RunningProcessId(Volatile.Read(ref process));
     public string Output => output.ToString();
 
     public event Action<string, int>? Exited;
@@ -47,8 +47,9 @@ public sealed class SupervisedProcess : IDisposable
         DotNetProcessConfigurator.Apply(psi, dotnetArgs, forLongRunningHost: true);
         configure?.Invoke(psi);
 
-        process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-        var runningProcess = process;
+        // Published to the field only once started: IsRunning reads HasExited from timer threads,
+        // and HasExited throws on a Process that has not started (or failed to start).
+        var runningProcess = new Process { StartInfo = psi, EnableRaisingEvents = true };
         runningProcess.OutputDataReceived += (_, e) =>
         {
             if (e.Data is not null)
@@ -91,21 +92,35 @@ public sealed class SupervisedProcess : IDisposable
             }
         };
 
-        runningProcess.Start();
+        try
+        {
+            runningProcess.Start();
+        }
+        catch
+        {
+            runningProcess.Dispose();
+            throw;
+        }
+
+        // A host must not outlive BuildMonitor: an orphan keeps its port and blocks the next start.
+        KillOnCloseJob.Hosts?.TryAdd(runningProcess);
+        Volatile.Write(ref process, runningProcess);
         runningProcess.BeginOutputReadLine();
         runningProcess.BeginErrorReadLine();
     }
 
     public void Stop()
     {
-        if (process is null)
+        // Unpublish before disposing, so state reads on other threads never see a disposed Process.
+        var current = Interlocked.Exchange(ref process, null);
+        if (current is null)
         {
             return;
         }
 
         try
         {
-            ProcessTerminationHelper.StopGracefully(process);
+            ProcessTerminationHelper.StopGracefully(current);
         }
         catch
         {
@@ -113,21 +128,21 @@ public sealed class SupervisedProcess : IDisposable
         }
         finally
         {
-            process.Dispose();
-            process = null;
+            current.Dispose();
         }
     }
 
     public async Task StopGracefullyAsync(CancellationToken cancellationToken = default)
     {
-        if (process is null)
+        var current = Interlocked.Exchange(ref process, null);
+        if (current is null)
         {
             return;
         }
 
         try
         {
-            await ProcessTerminationHelper.StopGracefullyAsync(process, cancellationToken: cancellationToken);
+            await ProcessTerminationHelper.StopGracefullyAsync(current, cancellationToken: cancellationToken);
         }
         catch
         {
@@ -135,8 +150,7 @@ public sealed class SupervisedProcess : IDisposable
         }
         finally
         {
-            process.Dispose();
-            process = null;
+            current.Dispose();
         }
     }
 

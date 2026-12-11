@@ -297,7 +297,7 @@ Window size and position are saved in `%LOCALAPPDATA%/BuildMonitor/windows-layou
 
 ## App restart
 
-- **Restart on crash** — retry run/watch after a non-zero exit (up to max retries).
+- **Restart on crash** — retry run/watch after a non-zero exit (up to max retries). Not applied when the host failed at start-up (exited before listening, with a fatal start-up error such as a bound port or a failed migration); a host whose port is already held by another process is not started at all ([details](features/host-crash-hardening.md)).
 - **Auto-restart on file changes (watch mode)** — `dotnet watch --non-interactive` when enabled; turn off to restart manually from the tray or status panel.
 - **Auto-restart when output requires it** (default on) — scans build and run logs for hot-reload messages such as `requires restarting the application`, `unable to apply hot reload`, or `requires a rebuild`, then runs **Restart app** or **Rebuild & restart** automatically. Skips rude-edit lines when `dotnet watch` non-interactive auto-restart is already enabled.
 - **Restart app after rebuild** — when run mode is Watch or Run, start (or restart) the app after a successful rebuild, including the first successful build after a prior failure.

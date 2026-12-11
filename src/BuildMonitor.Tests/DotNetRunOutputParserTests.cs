@@ -15,6 +15,23 @@ public class DotNetRunOutputParserTests
         Assert.Equal(expected, url);
     }
 
+    [Theory]
+    [InlineData(
+        "info: Starting\r\nUnhandled exception. System.IO.IOException: Failed to bind to address https://127.0.0.1:44420: address already in use.\r\n   at Kestrel",
+        "Unhandled exception. System.IO.IOException: Failed to bind to address https://127.0.0.1:44420: address already in use.")]
+    [InlineData(
+        "Unhandled exception. WitherbyConnect.Data.OnlineReader.OnlineReaderMigrationException: OnlineReader database migration failed.\n ---> Microsoft.Data.SqlClient.SqlException",
+        "Unhandled exception. WitherbyConnect.Data.OnlineReader.OnlineReaderMigrationException: OnlineReader database migration failed.")]
+    [InlineData("[11:00:00 FTL] Host terminated unexpectedly", "[11:00:00 FTL] Host terminated unexpectedly")]
+    public void FindFatalStartupLine_returns_first_fatal_line(string output, string expected) =>
+        Assert.Equal(expected, DotNetRunOutputParser.FindFatalStartupLine(output));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("info: Now listening on: https://localhost:44333\ninfo: Application started.")]
+    public void FindFatalStartupLine_returns_null_without_fatal_line(string output) =>
+        Assert.Null(DotNetRunOutputParser.FindFatalStartupLine(output));
+
     [Fact]
     public void TryExtractListeningUrl_returns_false_for_unrelated_line()
     {

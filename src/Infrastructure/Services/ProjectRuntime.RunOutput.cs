@@ -44,6 +44,7 @@ internal sealed partial class ProjectRuntime
             || DotNetRunOutputParser.IsFatalStartupLine(line))
         {
             lastErrorPreview = line.Trim();
+            NoteFatalStartupLine(line);
             runErrorCount = Math.Max(runErrorCount, 1);
             SetState(ProjectLifecycleState.Crashed);
             notifyUser?.Invoke(

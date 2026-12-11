@@ -213,6 +213,81 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    public void Exit_after_fatal_startup_error_before_listening_is_not_restarted()
+    {
+        // Port bound by another process, or a failed migration: every retry fails the same way (#176).
+        using var env = CreateRuntime(
+            ProjectRunMode.Run,
+            startOnLaunch: true,
+            restartOnCrash: true,
+            maxRetries: 5);
+        SetPrivate(env.Runtime, "desiredRunHostState", DesiredRunHostState.Running);
+        SetPrivate(env.Runtime, "lastBuildExitCode", 0);
+        env.Runtime.EnsureRunProcessStartedAfterBuild();
+        var afterStart = env.Runtime.ProcessStartCount;
+
+        var supervised = new SupervisedProcess(env.Runtime.ProjectId);
+        SetPrivate(env.Runtime, "runProcess", supervised);
+        InvokePrivate(
+            env.Runtime,
+            "OnRunProcessOutputLine",
+            ["Unhandled exception. System.IO.IOException: Failed to bind to address https://127.0.0.1:44420: address already in use."]);
+        InvokeOnRunProcessExited(env.Runtime, exitCode: -532462766);
+
+        Assert.Equal(afterStart, env.Runtime.ProcessStartCount);
+        Assert.Equal(0, GetPrivate<int>(env.Runtime, "restartCount"));
+        Assert.Equal(ProjectLifecycleState.Crashed, env.Runtime.Snapshot.State);
+        Assert.Equal(DesiredRunHostState.Running, env.Runtime.DesiredRunHostState);
+    }
+
+    [Fact]
+    public void Crash_after_host_listened_is_still_restarted()
+    {
+        using var env = CreateRuntime(
+            ProjectRunMode.Run,
+            startOnLaunch: true,
+            restartOnCrash: true,
+            maxRetries: 5);
+        SetPrivate(env.Runtime, "desiredRunHostState", DesiredRunHostState.Running);
+        SetPrivate(env.Runtime, "lastBuildExitCode", 0);
+        env.Runtime.EnsureRunProcessStartedAfterBuild();
+        var afterStart = env.Runtime.ProcessStartCount;
+
+        var supervised = new SupervisedProcess(env.Runtime.ProjectId);
+        SetPrivate(env.Runtime, "runProcess", supervised);
+        SetPrivate(env.Runtime, "runAttemptReachedListening", true);
+        InvokePrivate(
+            env.Runtime,
+            "OnRunProcessOutputLine",
+            ["Unhandled exception. System.InvalidOperationException: something failed while serving"]);
+        InvokeOnRunProcessExited(env.Runtime, exitCode: 1);
+
+        Assert.True(env.Runtime.ProcessStartCount > afterStart);
+        Assert.Equal(1, GetPrivate<int>(env.Runtime, "restartCount"));
+    }
+
+    [Fact]
+    public void Host_is_not_started_when_its_port_is_already_bound()
+    {
+        using var holder = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        holder.Start();
+        var heldPort = ((System.Net.IPEndPoint)holder.LocalEndpoint).Port;
+
+        using var env = CreateRuntime(
+            ProjectRunMode.Run,
+            startOnLaunch: true,
+            applicationUrl: $"http://localhost:{heldPort}");
+        SetPrivate(env.Runtime, "desiredRunHostState", DesiredRunHostState.Running);
+        SetPrivate(env.Runtime, "lastBuildExitCode", 0);
+
+        env.Runtime.EnsureRunProcessStartedAfterBuild();
+
+        Assert.Null(GetPrivate<SupervisedProcess?>(env.Runtime, "runProcess"));
+        Assert.Equal(ProjectLifecycleState.Crashed, env.Runtime.Snapshot.State);
+        Assert.Contains($"Port {heldPort}", GetPrivate<string?>(env.Runtime, "lastErrorPreview"));
+    }
+
+    [Fact]
     public async Task Explicit_restart_after_stop_sets_desired_Running_and_starts_once()
     {
         using var env = CreateRuntime(ProjectRunMode.Run, startOnLaunch: true);
@@ -281,7 +356,8 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
         bool startOnLaunch,
         bool restartOnCrash = true,
         int maxRetries = 5,
-        ProjectBuildControlMode buildControlMode = ProjectBuildControlMode.FileWatching)
+        ProjectBuildControlMode buildControlMode = ProjectBuildControlMode.FileWatching,
+        string applicationUrl = "")
     {
         var logsRoot = CreateTempDir();
         var dataRoot = CreateTempDir();
@@ -300,6 +376,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
                 FileChanges = FileChangeMode.TriggerRebuild
             });
         definition.Local!.StartOnLaunch = startOnLaunch;
+        definition.Local.ApplicationUrl = applicationUrl;
 
         var runtime = new ProjectRuntime(
             definition,

@@ -269,7 +269,8 @@ public sealed class ProjectFailureDetailsRunHostBuilderTests
             exitCode: 1,
             restartOnCrash: true,
             restartCount: 0,
-            maxRestartRetries: 3));
+            maxRestartRetries: 3,
+            failedAtStartup: false));
         Assert.Null(ProjectFailureDetailsBuilder.Build(
             CrashSnapshot(exitCode: 1) with { DesiredRunHostState = DesiredRunHostState.Stopped }));
     }
