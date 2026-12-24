@@ -34,7 +34,7 @@ No commit, push, or merge unless the current instruction includes a publish phra
    - **Performance (inline):** if diff touches orchestrator output handling, log saves, port probe — no obvious hot-path blocking. Else N/A.
 3. **Verification** — follow `no-unapproved-runtime-execution.mdc`. If the user-installed verification provider claims this exact worktree, it exclusively owns rebuild / tests / ship-check. Otherwise use the permitted `direct-dotnet` fallback and report why. Do not also run extra `dotnet build` / `dotnet test` once a provider has claimed the folder.
 4. **Git + GitHub** — per `work-tracking.mdc`: resolve `#<id>`; confirm issue is on **project #3** (add with `gh project item-add 3` if missing); commit `#<id>: …`; push. PR body must reference `#<id>`. Use `Related to #<id>` when the issue must stay open; use `Closes #<id>` only when merge is authorized and the issue should close.
-5. **CI** — wait for [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Report pass/fail. Green checks are not merge approval.
+5. **Checks** — run `scripts/ci/run-checks.sh` on Tower at the PR's head commit (`testing.mdc`). Report pass/fail. Green checks are not merge approval.
 6. **Merge** — only when the current instruction is **merge** or **complete the ship**: `gh pr merge --squash` after green checks. Do not enable auto-merge unless asked.
 
 ```powershell

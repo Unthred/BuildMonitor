@@ -1,10 +1,9 @@
 name: CI
 
+# Checks run on Tower before a merge: bash scripts/ci/run-checks.sh. This starts only by hand, when the owner agrees to a run on
+# GitHub's machines.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build-and-test:

@@ -68,11 +68,19 @@ dotnet build BuildMonitor.slnx -warnaserror
 dotnet test src/BuildMonitor.Tests/BuildMonitor.Tests.csproj --no-build
 ```
 
-CI still runs the same build + test on every PR.
+Before a merge, bring the branch up to date with `main` and run the build and the tests on Tower, at that exact commit. Give the commit and the result in the PR; nothing checks a PR by itself:
+
+```bash
+bash scripts/ci/run-checks.sh <commit>
+```
+
+It leaves out tests marked `[Trait("Needs", "Windows")]`. Run those on a Windows PC when the change touches run hosts, tray icons, ports or paths: `dotnet test src/BuildMonitor.Tests/BuildMonitor.Tests.csproj --filter Needs=Windows`. Mark a new test only when it uses something only Windows has, such as its processes, icons, registry or `C:\` paths.
+
+Do not start a run on GitHub's machines, or add a workflow that builds or tests by itself, unless the owner agrees.
 
 ## When tests are genuinely N/A
 
 - Comment-only, docs-only, or `.cursor` rules-only changes.
 - Pure XAML with no new logic — document manual tray checks in `docs/features/`.
 
-See `feature-delivery.mdc`, `code-structure.mdc`, and CI workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
+See `feature-delivery.mdc`, `code-structure.mdc`, and [`scripts/ci/run-checks.sh`](../../scripts/ci/run-checks.sh).

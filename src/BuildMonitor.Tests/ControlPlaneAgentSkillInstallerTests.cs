@@ -84,6 +84,7 @@ public sealed class ControlPlaneAgentSkillInstallerTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Script_installs_to_temporary_destination_not_a_repo()
     {
         using var fx = new Fixture();
@@ -119,6 +120,7 @@ public sealed class ControlPlaneAgentSkillInstallerTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Script_refuses_product_repository_destination()
     {
         using var fx = new Fixture();

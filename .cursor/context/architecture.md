@@ -24,7 +24,7 @@ Human-facing detail: [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
 
 - **No god-classes:** `.cursor/rules/code-structure.mdc` — extract from `ProjectOrchestrator` / `App.xaml.cs`; line limits.
 - **Orchestration tests:** `.cursor/rules/testing.mdc` Tier 2 — orchestrator/runtime changes require tests in the same PR.
-- **CI:** `.github/workflows/ci.yml` — build + test on every PR to `main`.
+- **Checks:** `scripts/ci/run-checks.sh` — build + test, run on Tower for every PR to `main`.
 
 ## Goals
 

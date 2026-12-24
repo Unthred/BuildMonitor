@@ -6,6 +6,7 @@ namespace BuildMonitor.Tests;
 public sealed class ProcessLivenessTests
 {
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Disposed_process_reads_as_not_running_instead_of_throwing()
     {
         // Crash recovery disposes the old host while the log window's timer is reading it.
@@ -35,6 +36,7 @@ public sealed class ProcessLivenessTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Running_process_reports_its_id()
     {
         using var process = Process.Start(new ProcessStartInfo("ping.exe", "-n 30 127.0.0.1")

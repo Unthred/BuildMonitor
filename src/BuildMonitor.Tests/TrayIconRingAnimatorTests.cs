@@ -8,6 +8,7 @@ namespace BuildMonitor.Tests;
 public sealed class TrayIconRingAnimatorTests
 {
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Active_presentation_starts_and_advances_frame_without_new_health_eval()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -26,6 +27,7 @@ public sealed class TrayIconRingAnimatorTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Idle_stops_animation()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -38,6 +40,7 @@ public sealed class TrayIconRingAnimatorTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Transition_to_Failed_stops_animation_immediately()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -54,6 +57,7 @@ public sealed class TrayIconRingAnimatorTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Transition_Failed_to_healthy_active_starts_animation()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -66,6 +70,7 @@ public sealed class TrayIconRingAnimatorTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Stop_disables_timer_and_falls_back_to_static()
     {
         TrayIconFactory.ClearCacheForTests();

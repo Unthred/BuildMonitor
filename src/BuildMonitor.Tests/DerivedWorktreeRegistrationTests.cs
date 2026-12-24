@@ -6,6 +6,7 @@ using BuildMonitor.Infrastructure.Services;
 
 namespace BuildMonitor.Tests;
 
+[Trait("Needs", "Windows")]
 public sealed class DerivedWorktreeRegistrationTests
 {
     [Fact]

@@ -18,6 +18,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Theory]
+    [Trait("Needs", "Windows")]
     [MemberData(nameof(StaticStates))]
     public void Every_static_ico_exists_and_loads(TrayHealthRing health, string expectedFileName)
     {
@@ -32,6 +33,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Theory]
+    [Trait("Needs", "Windows")]
     [InlineData(TrayHealthRing.Healthy)]
     [InlineData(TrayHealthRing.Attention)]
     [InlineData(TrayHealthRing.Neutral)]
@@ -51,6 +53,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Failed_active_frame_request_returns_static_failed()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -60,6 +63,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Cache_returns_same_Icon_for_same_state()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -69,6 +73,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Cache_returns_same_Icon_for_same_active_frame()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -78,6 +83,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void ClearCache_disposes_owned_icons()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -89,6 +95,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Animatable_presentation_uses_frame_icon()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -99,6 +106,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Failed_active_presentation_uses_static_icon()
     {
         TrayIconFactory.ClearCacheForTests();
@@ -108,6 +116,7 @@ public sealed class TrayIconFactoryTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Runtime_png_frames_have_transparent_corners()
     {
         var pngDir = Path.Combine(FindRepoRoot(), "src", "TrayApp", "Assets", "tray", "png");

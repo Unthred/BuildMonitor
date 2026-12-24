@@ -66,6 +66,7 @@ public sealed class StartupBuildFreshnessProbeTests : IDisposable
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Newest_source_ignores_excluded_folders_and_noise_files()
     {
         WriteFile(@"src\App.cs", Old);
@@ -87,6 +88,7 @@ public sealed class StartupBuildFreshnessProbeTests : IDisposable
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Newest_source_skips_files_git_ignores()
     {
         Git("init", "-q");
@@ -104,6 +106,7 @@ public sealed class StartupBuildFreshnessProbeTests : IDisposable
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Newest_source_counts_untracked_files_git_does_not_ignore()
     {
         Git("init", "-q");
@@ -122,6 +125,7 @@ public sealed class StartupBuildFreshnessProbeTests : IDisposable
             CancellationToken.None));
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Output_time_uses_only_the_run_configuration()
     {
         var project = WriteFile(@"App\App.csproj", Old);
@@ -137,6 +141,7 @@ public sealed class StartupBuildFreshnessProbeTests : IDisposable
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Output_time_is_oldest_copy_across_target_frameworks()
     {
         var project = WriteFile(@"App\App.csproj", Old);
