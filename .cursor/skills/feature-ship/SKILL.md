@@ -17,10 +17,10 @@ disable-model-invocation: true
 | Current instruction | Agent may |
 |---------------------|-----------|
 | Ordinary implementation (no publish phrase) | Edit as requested. **No** pull request and **no** merge unless this instruction asks. |
-| **open PR** / **prepare a PR** / **ready for review** | Commit if needed, push, open the PR, wait for GitHub checks, **stop**. Issue stays open; project **In Progress**. Do not merge, do not enable auto-merge, do not close the issue. |
+| **open PR** / **prepare a PR** / **ready for review** | Commit if needed, push, open the PR, run the checks on Tower (`scripts/ci/run-checks.sh`), **stop**. Issue stays open; project **In Progress**. Do not merge, do not enable auto-merge, do not close the issue. |
 | **merge** / **complete the ship** / explicit complete-and-merge wording | After validation is green: squash-merge. Close the issue (`Closes #N`) and set project **Done** unless the instruction says to leave it In Progress. |
 
-The word **ship** or **ship it** alone is **not merge authorization**. If a PR is implied, open it, wait for checks, then **ask or stop** at the green pull request.
+The word **ship** or **ship it** alone is **not merge authorization**. If a PR is implied, open it, run the checks on Tower, then **ask or stop** at the green pull request.
 
 A green local build, green PR validation, or an agent observing CI success is **not human merge approval**.
 

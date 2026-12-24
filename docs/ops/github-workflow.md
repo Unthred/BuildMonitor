@@ -34,7 +34,7 @@ Default **Status** field should include **Todo**, **In Progress**, **Done**.
 | In review | PR open (`Related to #N` unless merge is authorized) | open | **In Progress** |
 | Merged | merged to `main` | closed (`Closes #N`) only when merge was authorized | **Done** |
 
-**Ready for review** / **open PR** / **ship** (alone) = PR open, issue open, Status **In Progress**. Stop after green checks.
+**Ready for review** / **open PR** / **ship** (alone) = PR open, issue open, Status **In Progress**. Stop after the checks pass on Tower.
 
 **Merge** / **complete the ship** = squash-merge PR, then issue closed, Status **Done** (automation or manual). **ship** alone is not merge authorization. Green CI is not human merge approval.
 
@@ -121,7 +121,7 @@ If none match, create an issue, **`gh project item-add 3`**, agree the id, then 
 
 Load `.cursor/skills/feature-ship/SKILL.md` when the user says **ship**, **ship it**, **open PR**, **ready for review**, **merge**, or **complete the ship**.
 
-**ship** / **open PR**: commit → push → PR → wait for checks → **stop**. Issue stays open; project **In Progress**.
+**ship** / **open PR**: commit → push → PR → checks on Tower → **stop**. Issue stays open; project **In Progress**.
 
 **merge** / **complete the ship**: then squash-merge → issue closed → project **Done**.
 

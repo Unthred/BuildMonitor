@@ -46,7 +46,7 @@ Before `git commit`, `git push`, **ship it**, or **check in** when the user did 
 
 **Board backlog:** run `.\scripts\github\Sync-ProjectBoard.ps1` when retrospective or planned cards are missing; see [docs/ops/github-workflow.md](../../docs/ops/github-workflow.md).
 
-**Hooks (mandatory locally):** run `.\scripts\install-githooks.ps1` once per clone — `commit-msg` rejects commits without `#<issue>` (or `feature/<id>-...` branch). PRs must reference an issue (CI workflow).
+**Hooks (mandatory locally):** run `.\scripts\install-githooks.ps1` once per clone — `commit-msg` rejects commits without `#<issue>` (or `feature/<id>-...` branch). PRs must reference an issue.
 
 **Exception:** user explicitly says “no issue”, “chore only”, or “docs/rules only, skip issue”.
 
@@ -76,7 +76,7 @@ When the user says **ship**, **ship it**, **open PR**, or **ready for review**, 
 
 1. Commit + push on `feature/<id>-...`
 2. Create PR if none (`Related to #<id>` unless merge is authorized); issue / project **In Progress**
-3. Wait for GitHub checks; **stop**. Do not merge, enable auto-merge, or close the issue.
+3. Run the checks on Tower (`scripts/ci/run-checks.sh`, see `testing.mdc`); **stop**. A green mark on GitHub is not a build. Do not merge, enable auto-merge, or close the issue.
 4. **Merge** only when the current instruction says **merge** or **complete the ship**. **ship** alone is not merge authorization. Green CI is not human merge approval.
 
 ## Record of intent
