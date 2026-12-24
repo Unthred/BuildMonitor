@@ -34,7 +34,7 @@ Default **Status** field should include **Todo**, **In Progress**, **Done**.
 | In review | PR open (`Related to #N` unless merge is authorized) | open | **In Progress** |
 | Merged | merged to `main` | closed (`Closes #N`) only when merge was authorized | **Done** |
 
-**Ready for review** / **open PR** / **ship** (alone) = PR open, issue open, Status **In Progress**. Stop after green checks.
+**Ready for review** / **open PR** / **ship** (alone) = PR open, issue open, Status **In Progress**. Stop after the checks pass on Tower.
 
 **Merge** / **complete the ship** = squash-merge PR, then issue closed, Status **Done** (automation or manual). **ship** alone is not merge authorization. Green CI is not human merge approval.
 
@@ -121,7 +121,7 @@ If none match, create an issue, **`gh project item-add 3`**, agree the id, then 
 
 Load `.cursor/skills/feature-ship/SKILL.md` when the user says **ship**, **ship it**, **open PR**, **ready for review**, **merge**, or **complete the ship**.
 
-**ship** / **open PR**: commit → push → PR → wait for checks → **stop**. Issue stays open; project **In Progress**.
+**ship** / **open PR**: commit → push → PR → checks on Tower → **stop**. Issue stays open; project **In Progress**.
 
 **merge** / **complete the ship**: then squash-merge → issue closed → project **Done**.
 
@@ -163,22 +163,15 @@ Update this table when adding new planned issues.
 
 The `commit-msg` hook rejects commits whose message lacks `#<issue>` unless the branch is `feature/<id>-...` (merge/revert commits are exempt).
 
-**CI:** [`.github/workflows/pr-issue-link.yml`](../../.github/workflows/pr-issue-link.yml) fails PRs that do not reference an issue (`Closes #N` or `#N` in title/body).
+**Review:** a PR must reference an issue (`Closes #N` or `#N` in title/body). Nothing checks this by itself.
 
-## CI build and test
+## Build and test before a merge
 
-[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs on every push to `main` and on every pull request targeting `main`:
+Nothing checks a PR by itself. Run [`scripts/ci/run-checks.sh`](../../scripts/ci/run-checks.sh) on Tower at the PR's head commit, and give the commit and the result in the PR. It builds the whole solution and runs every test that can run without Windows; `testing.mdc` says when to run the others on a Windows PC.
 
-| Step | Command |
-|------|---------|
-| Build | `dotnet build BuildMonitor.slnx --configuration Release` |
-| Test | `dotnet test src/BuildMonitor.Tests/BuildMonitor.Tests.csproj --configuration Release --no-build` |
+**The checks must pass before merge.** Local verification follows `no-unapproved-runtime-execution.mdc` (claimed provider or `direct-dotnet` fallback). Green checks are not merge approval.
 
-Runner: **windows-latest** (WPF / `net10.0-windows`). SDK: **10.0.x** (`include-prerelease: true` until .NET 10 GA).
-
-**PRs should pass CI before merge.** Local verification follows `no-unapproved-runtime-execution.mdc` (claimed provider or `direct-dotnet` fallback). Green CI is not merge approval.
-
-Optional: branch protection on `main` → require status check **build-and-test**.
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs the full build and every test on a Windows machine at GitHub. It starts only by hand, when the owner agrees.
 
 ## Record of intent
 

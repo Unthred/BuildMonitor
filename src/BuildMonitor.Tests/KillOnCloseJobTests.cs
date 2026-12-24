@@ -3,6 +3,7 @@ using BuildMonitor.Infrastructure.LocalBuild;
 
 namespace BuildMonitor.Tests;
 
+[Trait("Needs", "Windows")]
 public sealed class KillOnCloseJobTests
 {
     private static readonly TimeSpan ExitWait = TimeSpan.FromSeconds(10);

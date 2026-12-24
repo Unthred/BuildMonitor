@@ -24,7 +24,9 @@ dotnet build BuildMonitor.slnx -warnaserror
 dotnet test src/BuildMonitor.Tests/BuildMonitor.Tests.csproj --no-build
 ```
 
-Do not overlap these with `/run/*`. Do not invent extra compile/test loops.
+The check before a merge, `scripts/ci/run-checks.sh` on Tower, is always allowed: it works on its own copy (see `testing.mdc`).
+
+Do not overlap the commands above with `/run/*`. Do not invent extra compile/test loops.
 
 ## Still forbidden without an explicit ask
 

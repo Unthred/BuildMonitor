@@ -46,6 +46,7 @@ public sealed class ProjectStartConcurrencyLimitTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Launch_over_limit_marks_rest_not_started_and_notifies_once()
     {
         using var scope = new Scope();
@@ -65,6 +66,7 @@ public sealed class ProjectStartConcurrencyLimitTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Launch_under_limit_does_not_notify()
     {
         using var scope = new Scope();
@@ -77,6 +79,7 @@ public sealed class ProjectStartConcurrencyLimitTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task User_start_ignores_limit_and_clears_reason()
     {
         using var scope = new Scope();
@@ -92,6 +95,7 @@ public sealed class ProjectStartConcurrencyLimitTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Stopped_project_frees_its_slot()
     {
         using var scope = new Scope();
@@ -104,6 +108,7 @@ public sealed class ProjectStartConcurrencyLimitTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Settings_save_cold_start_over_limit_is_held_back()
     {
         using var scope = new Scope();

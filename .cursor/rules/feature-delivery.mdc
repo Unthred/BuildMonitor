@@ -23,7 +23,7 @@ Use this checklist before declaring a feature complete. It complements `core.mdc
    - Tier 1: parsers, rules, formatters in Core/Infrastructure.
    - **Tier 2: any orchestrator/runtime/coalescer change includes new or updated tests in the same PR** — thin parser-only coverage alone is insufficient.
    - UI-only XAML: manual checks in the feature doc when tests are N/A.
-   - CI build + test must pass on the PR (`.github/workflows/ci.yml`).
+   - `scripts/ci/run-checks.sh` must pass on Tower at the PR's head commit.
 
 3. **Documentation**
    - `docs/features/<file>.md` added or updated for user-facing changes.

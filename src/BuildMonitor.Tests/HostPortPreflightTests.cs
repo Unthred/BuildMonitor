@@ -26,6 +26,7 @@ public sealed class HostPortPreflightTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void FindConflict_marks_an_app_from_this_project_folder_as_leftover()
     {
         // The 23 Nov host: started from this project's bin folder and still holding its port.
@@ -76,6 +77,7 @@ public sealed class HostPortPreflightTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void TcpListenerTable_reports_a_loopback_listener_and_its_owner()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);

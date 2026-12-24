@@ -243,6 +243,7 @@ public sealed class OperationalHistoryEmitterTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Host_stop_emits_stopped_not_crash_and_desired_state_unchanged_semantics()
     {
         using var env = CreateRuntime(ProjectBuildControlMode.FileWatching, ProjectRunMode.Run);
@@ -264,6 +265,7 @@ public sealed class OperationalHistoryEmitterTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Intentional_restart_emits_restarted_not_coincidental_stop_start_pair()
     {
         using var env = CreateRuntime(ProjectBuildControlMode.FileWatching, ProjectRunMode.Run);

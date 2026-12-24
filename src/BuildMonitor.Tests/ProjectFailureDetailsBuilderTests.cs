@@ -6,6 +6,7 @@ namespace BuildMonitor.Tests;
 public sealed class BuildErrorCompactFormatterTests
 {
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Format_compacts_compiler_error_with_file_and_line()
     {
         var raw =
@@ -46,6 +47,7 @@ public sealed class ProjectFailureDetailsBuilderTests
     private static readonly DateTimeOffset Now = new(2026, 9, 8, 10, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Build_maps_current_local_build_failure()
     {
         var snapshot = Snapshot(

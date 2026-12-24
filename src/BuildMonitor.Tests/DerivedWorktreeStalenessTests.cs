@@ -92,6 +92,7 @@ public sealed class DerivedWorktreeStalenessTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Scan_notifies_once_per_newly_stale_project()
     {
         using var scope = new OrchestratorScope();
@@ -127,6 +128,7 @@ public sealed class DerivedWorktreeStalenessTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Unregister_stale_removes_only_still_stale_derived_projects()
     {
         using var scope = new OrchestratorScope();

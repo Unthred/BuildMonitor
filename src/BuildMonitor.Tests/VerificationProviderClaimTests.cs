@@ -5,6 +5,7 @@ namespace BuildMonitor.Tests;
 public sealed class VerificationProviderClaimTests
 {
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Exact_root_is_claimed_when_reachable_and_supported()
     {
         var worktree = @"C:\src\WitherbyConnectDotNet9";

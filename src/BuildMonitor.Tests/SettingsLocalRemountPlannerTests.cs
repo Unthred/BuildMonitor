@@ -162,6 +162,7 @@ public sealed class ProjectRuntimeRemountWithoutBuildTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Process_and_watcher_remount_restarts_process_path_without_build()
     {
         await using var scope = await RemountTestScope.CreateAsync(

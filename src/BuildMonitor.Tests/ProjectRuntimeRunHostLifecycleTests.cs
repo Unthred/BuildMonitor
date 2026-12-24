@@ -15,6 +15,7 @@ namespace BuildMonitor.Tests;
 public sealed class ProjectRuntimeRunHostLifecycleTests
 {
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Cold_start_StartOnLaunch_sets_desired_Running_without_calling_StartAsync_build()
     {
         // StartAsync sets Desired=Running at entry before freshness work.
@@ -64,6 +65,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Explicit_stop_then_ship_check_resume_path_does_not_start_host()
     {
         using var env = CreateRuntime(ProjectRunMode.Run, startOnLaunch: true);
@@ -91,6 +93,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Explicit_stop_then_agent_rebuild_ensure_path_does_not_start_host()
     {
         using var env = CreateRuntime(ProjectRunMode.Run, startOnLaunch: true);
@@ -110,6 +113,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Explicit_stop_then_watch_resume_does_not_change_desired_or_start_host()
     {
         // /watch/resume is operational resume only — not an explicit Run after /run/stop.
@@ -134,6 +138,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Explicit_stop_then_test_restart_path_does_not_start_host()
     {
         using var env = CreateRuntime(ProjectRunMode.Run, startOnLaunch: true);
@@ -154,6 +159,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Intentional_stop_is_not_classified_as_crash()
     {
         using var env = CreateRuntime(ProjectRunMode.Run, startOnLaunch: true);
@@ -169,6 +175,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Unexpected_nonzero_exit_with_desired_Running_and_RestartOnCrash_restarts()
     {
         using var env = CreateRuntime(
@@ -192,6 +199,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Unexpected_nonzero_exit_with_RestartOnCrash_false_remains_crashed()
     {
         using var env = CreateRuntime(
@@ -213,6 +221,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Exit_after_fatal_startup_error_before_listening_is_not_restarted()
     {
         // Port bound by another process, or a failed migration: every retry fails the same way (#176).
@@ -241,6 +250,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Crash_after_host_listened_is_still_restarted()
     {
         using var env = CreateRuntime(
@@ -267,6 +277,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void Host_is_not_started_when_its_port_is_already_bound()
     {
         using var holder = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
@@ -288,6 +299,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Explicit_restart_after_stop_sets_desired_Running_and_starts_once()
     {
         using var env = CreateRuntime(ProjectRunMode.Run, startOnLaunch: true);
@@ -305,6 +317,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Ai_controlled_file_changes_after_explicit_stop_do_not_start_host()
     {
         using var env = CreateRuntime(
@@ -334,6 +347,7 @@ public sealed class ProjectRuntimeRunHostLifecycleTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task Operational_pause_keeps_desired_Running_and_resume_restores_host()
     {
         using var env = CreateRuntime(ProjectRunMode.Run, startOnLaunch: true);

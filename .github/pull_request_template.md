@@ -13,4 +13,5 @@ Related to #
 
 - [ ] `dotnet build BuildMonitor.slnx`
 - [ ] `dotnet test src/BuildMonitor.Tests/BuildMonitor.Tests.csproj`
+- [ ] `scripts/ci/run-checks.sh` on Tower: commit, result
 - [ ] No new compiler warnings in files this PR changes
